@@ -147,5 +147,38 @@ function initStarfield() {
   });
 }
 
+// Destello sutil en tarjetas
+function initSurfaceGlow() {
+  const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+  if (reducedMotionQuery.matches) {
+    return;
+  }
+
+  const surfaces = document.querySelectorAll(".glow-surface");
+  const cleanups = [];
+
+  for (const surface of surfaces) {
+    function handlePointerMove(event) {
+      const rect = surface.getBoundingClientRect();
+      const x = event.clientX - rect.left;
+      const y = event.clientY - rect.top;
+      surface.style.setProperty("--glow-x", `${x}px`);
+      surface.style.setProperty("--glow-y", `${y}px`);
+    }
+
+    surface.addEventListener("pointermove", handlePointerMove);
+    cleanups.push(() => surface.removeEventListener("pointermove", handlePointerMove));
+  }
+
+  window.addEventListener("beforeunload", () => {
+    for (const cleanup of cleanups) {
+      cleanup();
+    }
+  });
+}
+
 // Inicialización
-document.addEventListener("DOMContentLoaded", initStarfield);
+document.addEventListener("DOMContentLoaded", () => {
+  initStarfield();
+  initSurfaceGlow();
+});
