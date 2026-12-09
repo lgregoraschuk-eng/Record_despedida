@@ -1,156 +1,151 @@
-// Configuración
-const EVENT_CONFIG = {
-  title: "Hoy es el día - Salón Sosiego",
-  locationName: "Salón Sosiego",
-  mapsUrl: "https://maps.app.goo.gl/qrJRY2zteisXywDHA",
-  punctualityNote: "Nos esperan muchas cosas lindas, por favor ser puntuales.",
-  targetWeekday: 5,
-  startHour: 20,
-  startMinute: 0,
-  durationHours: 4
+// Configuración del fondo estrellado
+const STAR_CONFIG = {
+  densityDivisor: 18000,
+  minStars: 48,
+  maxStars: 110,
+  goldRatio: 0.22
 };
 
-// Cálculo de fecha objetivo
-function getTargetEventDate(referenceDate) {
-  const target = new Date(referenceDate.getTime());
-  const currentDay = target.getDay();
-  const daysUntilFriday = (EVENT_CONFIG.targetWeekday - currentDay + 7) % 7;
-
-  target.setDate(target.getDate() + daysUntilFriday);
-  target.setHours(EVENT_CONFIG.startHour, EVENT_CONFIG.startMinute, 0, 0);
-
-  if (daysUntilFriday === 0 && referenceDate.getTime() >= target.getTime()) {
-    return target;
-  }
-
-  return target;
-}
-
-// Formateo de dígitos
-function setUnitDigits(unitName, value) {
-  const clamped = Math.max(0, Math.min(99, value));
-  const padded = String(clamped).padStart(2, "0");
-  const tensEl = document.querySelector(`[data-unit="${unitName}-tens"]`);
-  const onesEl = document.querySelector(`[data-unit="${unitName}-ones"]`);
-
-  if (tensEl) {
-    tensEl.textContent = padded[0];
-  }
-  if (onesEl) {
-    onesEl.textContent = padded[1];
-  }
-}
-
-// Temporizador
-function initCountdown() {
-  const countdownGrid = document.getElementById("countdown-grid");
-  const countdownStatus = document.getElementById("countdown-status");
-  const daysGroup = document.getElementById("days-group");
-  const daysSeparator = document.getElementById("days-separator");
-
-  if (!countdownGrid || !countdownStatus || !daysGroup || !daysSeparator) {
+// Generación y animación de partículas
+function initStarfield() {
+  const canvas = document.getElementById("starfield");
+  if (!(canvas instanceof HTMLCanvasElement)) {
     return;
   }
 
-  function updateDisplay() {
-    const now = new Date();
-    const targetDate = getTargetEventDate(now);
-    const diffMs = targetDate.getTime() - now.getTime();
-
-    if (diffMs <= 0) {
-      setUnitDigits("days", 0);
-      setUnitDigits("hours", 0);
-      setUnitDigits("minutes", 0);
-      setUnitDigits("seconds", 0);
-      countdownGrid.classList.remove("has-days");
-      daysGroup.hidden = true;
-      daysSeparator.hidden = true;
-      countdownStatus.textContent = "El evento ya comenzó. ¡Te esperamos en Salón Sosiego!";
-      countdownStatus.hidden = false;
-      return;
-    }
-
-    const totalSeconds = Math.floor(diffMs / 1000);
-    const days = Math.floor(totalSeconds / 86400);
-    const hours = Math.floor((totalSeconds % 86400) / 3600);
-    const minutes = Math.floor((totalSeconds % 3600) / 60);
-    const seconds = totalSeconds % 60;
-
-    const showDays = days > 0;
-    countdownGrid.classList.toggle("has-days", showDays);
-    daysGroup.hidden = !showDays;
-    daysSeparator.hidden = !showDays;
-
-    setUnitDigits("days", days);
-    setUnitDigits("hours", hours);
-    setUnitDigits("minutes", minutes);
-    setUnitDigits("seconds", seconds);
-    countdownStatus.hidden = true;
+  const context = canvas.getContext("2d");
+  if (!context) {
+    return;
   }
 
-  updateDisplay();
-  const intervalId = window.setInterval(updateDisplay, 1000);
+  const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let width = 0;
+  let height = 0;
+  let stars = [];
+  let animationFrameId = null;
+  let lastTimestamp = 0;
+
+  function buildStars() {
+    const count = Math.max(
+      STAR_CONFIG.minStars,
+      Math.min(STAR_CONFIG.maxStars, Math.floor((width * height) / STAR_CONFIG.densityDivisor))
+    );
+
+    stars = Array.from({ length: count }, (_, index) => {
+      const isGold = index / count < STAR_CONFIG.goldRatio;
+      const radius = 0.65 + Math.random() * 1.35;
+      const speedFactor = 0.4 + radius * 0.45;
+
+      return {
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: (Math.random() - 0.5) * 8 * speedFactor,
+        vy: -(5 + Math.random() * 10) * speedFactor,
+        radius,
+        baseAlpha: 0.22 + Math.random() * 0.42,
+        twinkleAmplitude: 0.12 + Math.random() * 0.22,
+        twinkleSpeed: 0.8 + Math.random() * 1.4,
+        phase: Math.random() * Math.PI * 2,
+        color: isGold ? "226, 194, 117" : "245, 247, 251"
+      };
+    });
+  }
+
+  function resizeCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = Math.floor(width * dpr);
+    canvas.height = Math.floor(height * dpr);
+    context.setTransform(dpr, 0, 0, dpr, 0, 0);
+    buildStars();
+  }
+
+  function drawFrame(timestamp) {
+    const elapsedSeconds = lastTimestamp ? Math.min((timestamp - lastTimestamp) / 1000, 0.05) : 0;
+    lastTimestamp = timestamp;
+    const timeSeconds = timestamp / 1000;
+
+    context.clearRect(0, 0, width, height);
+
+    for (const star of stars) {
+      if (!reducedMotionQuery.matches) {
+        star.x += star.vx * elapsedSeconds;
+        star.y += star.vy * elapsedSeconds;
+
+        if (star.y < -4) {
+          star.y = height + 4;
+          star.x = Math.random() * width;
+        }
+        if (star.x < -4) {
+          star.x = width + 4;
+        } else if (star.x > width + 4) {
+          star.x = -4;
+        }
+      }
+
+      const twinkle = reducedMotionQuery.matches
+        ? 0
+        : Math.sin(timeSeconds * star.twinkleSpeed + star.phase) * star.twinkleAmplitude;
+      const alpha = Math.max(0.08, Math.min(0.85, star.baseAlpha + twinkle));
+
+      context.beginPath();
+      context.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+      context.fillStyle = `rgba(${star.color}, ${alpha.toFixed(3)})`;
+      context.fill();
+    }
+
+    if (!reducedMotionQuery.matches) {
+      animationFrameId = window.requestAnimationFrame(drawFrame);
+    }
+  }
+
+  function startAnimation() {
+    stopAnimation();
+    lastTimestamp = 0;
+    if (reducedMotionQuery.matches) {
+      drawFrame(0);
+    } else {
+      animationFrameId = window.requestAnimationFrame(drawFrame);
+    }
+  }
+
+  function stopAnimation() {
+    if (animationFrameId !== null) {
+      window.cancelAnimationFrame(animationFrameId);
+      animationFrameId = null;
+    }
+  }
+
+  function handleVisibilityChange() {
+    if (document.hidden) {
+      stopAnimation();
+    } else {
+      startAnimation();
+    }
+  }
+
+  function handleResize() {
+    resizeCanvas();
+    if (reducedMotionQuery.matches) {
+      drawFrame(0);
+    }
+  }
+
+  resizeCanvas();
+  startAnimation();
+
+  window.addEventListener("resize", handleResize);
+  document.addEventListener("visibilitychange", handleVisibilityChange);
+  reducedMotionQuery.addEventListener("change", startAnimation);
 
   window.addEventListener("beforeunload", () => {
-    window.clearInterval(intervalId);
+    stopAnimation();
+    window.removeEventListener("resize", handleResize);
+    document.removeEventListener("visibilitychange", handleVisibilityChange);
+    reducedMotionQuery.removeEventListener("change", startAnimation);
   });
 }
 
-// Generación de calendario
-function formatIcsDateUtc(date) {
-  return date.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
-}
-
-function downloadCalendarReminder() {
-  const now = new Date();
-  const startDate = getTargetEventDate(now);
-  const endDate = new Date(startDate.getTime() + EVENT_CONFIG.durationHours * 60 * 60 * 1000);
-
-  const icsLines = [
-    "BEGIN:VCALENDAR",
-    "VERSION:2.0",
-    "PRODID:-//Invitacion Evento//ES",
-    "CALSCALE:GREGORIAN",
-    "BEGIN:VEVENT",
-    `UID:evento-salon-sosiego-${startDate.getTime()}@invitacion.local`,
-    `DTSTAMP:${formatIcsDateUtc(now)}`,
-    `DTSTART:${formatIcsDateUtc(startDate)}`,
-    `DTEND:${formatIcsDateUtc(endDate)}`,
-    `SUMMARY:${EVENT_CONFIG.title}`,
-    `LOCATION:${EVENT_CONFIG.locationName} (${EVENT_CONFIG.mapsUrl})`,
-    `DESCRIPTION:${EVENT_CONFIG.punctualityNote}\\nUbicación: ${EVENT_CONFIG.mapsUrl}`,
-    `URL:${EVENT_CONFIG.mapsUrl}`,
-    "BEGIN:VALARM",
-    "TRIGGER:-PT30M",
-    "ACTION:DISPLAY",
-    "DESCRIPTION:Recordatorio: el evento en Salón Sosiego arranca a las 20:00 hs.",
-    "END:VALARM",
-    "END:VEVENT",
-    "END:VCALENDAR"
-  ];
-
-  const blob = new Blob([icsLines.join("\r\n")], { type: "text/calendar;charset=utf-8" });
-  const objectUrl = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = objectUrl;
-  link.download = "recordatorio-salon-sosiego.ics";
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
-}
-
-// Acciones
-function initActions() {
-  const calendarBtn = document.getElementById("calendar-btn");
-
-  if (calendarBtn) {
-    calendarBtn.addEventListener("click", downloadCalendarReminder);
-  }
-}
-
 // Inicialización
-document.addEventListener("DOMContentLoaded", () => {
-  initCountdown();
-  initActions();
-});
+document.addEventListener("DOMContentLoaded", initStarfield);
