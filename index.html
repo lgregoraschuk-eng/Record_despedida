@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Hoy es el día. Te esperamos hoy a las 20:00 hs en Salón Sosiego. Nos esperan muchas cosas lindas, por favor ser puntuales.">
+  <meta property="og:title" content="Hoy es el día · Recordatorio de evento">
+  <meta property="og:description" content="Hoy - 20:00 hs en Salón Sosiego. Nos esperan muchas cosas lindas, por favor ser puntuales.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#4E6231">
+  <title>Hoy es el día · Invitación</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@600;700&family=Lobster&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="page">
+    <article class="invitation-card" aria-labelledby="invitation-title">
+      <!-- Encabezado -->
+      <header class="hero">
+        <div class="hero-top">
+          <svg class="flower-mark" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true" focusable="false">
+            <g fill="currentColor" transform="translate(32 32)">
+              <ellipse cx="0" cy="-16" rx="5.8" ry="13.5" transform="rotate(0)" />
+              <ellipse cx="0" cy="-16" rx="5.8" ry="13.5" transform="rotate(60)" />
+              <ellipse cx="0" cy="-16" rx="5.8" ry="13.5" transform="rotate(120)" />
+              <ellipse cx="0" cy="-16" rx="5.8" ry="13.5" transform="rotate(180)" />
+              <ellipse cx="0" cy="-16" rx="5.8" ry="13.5" transform="rotate(240)" />
+              <ellipse cx="0" cy="-16" rx="5.8" ry="13.5" transform="rotate(300)" />
+              <circle cx="0" cy="0" r="6" />
+            </g>
+          </svg>
+          <span class="hero-script">Hoy</span>
+        </div>
+        <h1 id="invitation-title" class="hero-display">ES EL DÍA</h1>
+      </header>
+
+      <!-- Fecha y horario -->
+      <section class="frame-box schedule-pill" aria-label="Día y horario del evento">
+        <p class="schedule-text">HOY - 20:00HS</p>
+      </section>
+
+      <!-- Recordatorio y cuenta regresiva -->
+      <section class="frame-box reminder-section" aria-labelledby="reminder-heading">
+        <p id="reminder-heading" class="section-kicker">¡FALTA MUY POCO!</p>
+
+        <div class="countdown-card">
+          <div class="countdown-header">
+            <span class="countdown-title">EVENTO</span>
+            <span class="countdown-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9" />
+                <polyline points="12 7 12 12 15.5 14" />
+              </svg>
+            </span>
+          </div>
+
+          <div id="countdown-grid" class="countdown-grid" role="timer" aria-live="off" aria-label="Tiempo restante para el inicio del evento">
+            <div id="days-group" class="time-group" hidden>
+              <div class="digit-pair">
+                <span class="digit" data-unit="days-tens">0</span>
+                <span class="digit" data-unit="days-ones">0</span>
+              </div>
+              <span class="time-label">días</span>
+            </div>
+
+            <span id="days-separator" class="time-separator" aria-hidden="true" hidden>:</span>
+
+            <div class="time-group">
+              <div class="digit-pair">
+                <span class="digit" data-unit="hours-tens">0</span>
+                <span class="digit" data-unit="hours-ones">0</span>
+              </div>
+              <span class="time-label">horas</span>
+            </div>
+
+            <span class="time-separator" aria-hidden="true">:</span>
+
+            <div class="time-group">
+              <div class="digit-pair">
+                <span class="digit" data-unit="minutes-tens">0</span>
+                <span class="digit" data-unit="minutes-ones">0</span>
+              </div>
+              <span class="time-label">minutos</span>
+            </div>
+
+            <span class="time-separator" aria-hidden="true">:</span>
+
+            <div class="time-group">
+              <div class="digit-pair">
+                <span class="digit" data-unit="seconds-tens">0</span>
+                <span class="digit" data-unit="seconds-ones">0</span>
+              </div>
+              <span class="time-label">segundos</span>
+            </div>
+          </div>
+
+          <p id="countdown-status" class="countdown-status" aria-live="polite" hidden></p>
+
+          <hr class="card-divider">
+
+          <p class="punctuality-note">
+            Nos esperan muchas cosas lindas, por favor ser puntuales.
+          </p>
+        </div>
+
+        <button type="button" id="calendar-btn" class="reminder-action">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+            <line x1="16" y1="2" x2="16" y2="6" />
+            <line x1="8" y1="2" x2="8" y2="6" />
+            <line x1="3" y1="10" x2="21" y2="10" />
+          </svg>
+          <span>Agregar recordatorio al calendario</span>
+        </button>
+      </section>
+
+      <!-- Ubicación -->
+      <section class="frame-box location-section" aria-labelledby="location-heading">
+        <div class="location-content">
+          <h2 id="location-heading" class="venue-name">Salón Sosiego</h2>
+          <a
+            href="https://maps.app.goo.gl/qrJRY2zteisXywDHA"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="maps-button"
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+              <circle cx="12" cy="10" r="3" />
+            </svg>
+            <span>Abrir ubicación en Google Maps</span>
+          </a>
+        </div>
+
+        <div class="starburst-badge" aria-hidden="true">
+          <svg class="starburst-shape" viewBox="0 0 120 120" width="108" height="108" focusable="false">
+            <polygon fill="currentColor" points="60,2 71,24 94,12 91,37 116,40 100,60 116,80 91,83 94,108 71,96 60,118 49,96 26,108 29,83 4,80 20,60 4,40 29,37 26,12 49,24" />
+          </svg>
+          <span class="starburst-text">¡Invitado<br>especial!</span>
+        </div>
+      </section>
+
+      <!-- Cierre -->
+      <footer class="closing">
+        <p class="closing-display">¡NOS VEMOS ALLÍ!</p>
+      </footer>
+    </article>
+  </main>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
